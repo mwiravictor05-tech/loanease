@@ -1,0 +1,35 @@
+# Render Blueprint: one web service and one PostgreSQL database.
+#
+# FREE PLANS ARE FOR TESTING ONLY. The free database is deleted after its
+# 30-day life (plus a 14-day grace period) and has no backups.
+# Before real users: change the web plan to 0.5c-512mb and the database
+# plan to 0.1c-256mb. Both cost money every month.
+
+services:
+  - type: web
+    name: loanease
+    runtime: python
+    region: frankfurt
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: loanease-db
+          property: connectionString
+      - key: COOKIE_SECURE
+        value: "true"
+      # Render asks for these two when you create the Blueprint.
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+
+databases:
+  - name: loanease-db
+    region: frankfurt
+    plan: free
+    # No connections from the public internet; only the web service above.
+    ipAllowList: []

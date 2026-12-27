@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        .dashboard {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 13px;
+            border: 1px solid #ddd;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #102a56;
+            color: white;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-links form {
+            margin: 0;
+        }
+
+        .reject {
+            background: #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <nav class="navbar">
+        <h2>LoanEase Admin</h2>
+        <div class="nav-links">
+            <a href="/">Visit Website</a>
+            <form method="post" action="/admin/logout">
+                <button type="submit">Log Out</button>
+            </form>
+        </div>
+    </nav>
+</header>
+
+<main class="dashboard">
+
+    <h1>Loan Applications Dashboard</h1>
+
+    <p>Review and manage submitted loan applications.</p>
+
+    <button onclick="loadApplications()">
+        Refresh Applications
+    </button>
+
+    <p id="message"></p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Applicant</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Loan Amount</th>
+                <th>Monthly Payment</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="applicationsTable"></tbody>
+    </table>
+
+</main>
+
+<script>
+
+// Session expired or logged out: go back to the login page.
+function checkLogin(response) {
+    if (response.status === 401) {
+        window.location.href = "/admin/login";
+        throw new Error("Please log in again.");
+    }
+}
+
+
+async function loadApplications() {
+
+    const message = document.getElementById("message");
+    const table = document.getElementById("applicationsTable");
+
+    message.textContent = "Loading...";
+    table.replaceChildren();
+
+    try {
+
+        const response = await fetch(
+            "/api/admin/applications"
+        );
+
+        checkLogin(response);
+
+        if (!response.ok) {
+            throw new Error("Could not load applications.");
+        }
+
+        const applications = await response.json();
+
+        message.textContent =
+            applications.length + " applications found.";
+
+        applications.forEach(application => {
+
+            const row = document.createElement("tr");
+
+            const values = [
+                application.id,
+                application.applicant_name,
+                application.email,
+                application.phone,
+                "KSh " + application.loan_amount.toLocaleString("en-KE"),
+                "KSh " + application.monthly_payment.toLocaleString("en-KE"),
+                application.status
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            const actions = document.createElement("td");
+            const wrapper = document.createElement("div");
+            wrapper.className = "actions";
+
+            ["Approved", "Rejected"].forEach(status => {
+
+                const button = document.createElement("button");
+
+                button.textContent = status;
+
+                if (status === "Rejected") {
+                    button.className = "reject";
+                }
+
+                button.addEventListener("click", () => {
+                    updateStatus(application.id, status);
+                });
+
+                wrapper.appendChild(button);
+            });
+
+            actions.appendChild(wrapper);
+            row.appendChild(actions);
+            table.appendChild(row);
+
+        });
+
+    } catch (error) {
+
+        message.textContent = error.message;
+    }
+}
+
+
+async function updateStatus(id, status) {
+
+    if (!confirm(`Are you sure you want to mark this application ${status}?`)) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `/api/admin/applications/${id}`,
+            {
+                method: "PATCH",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({status: status})
+            }
+        );
+
+        checkLogin(response);
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Update failed");
+        }
+
+        alert(data.message);
+
+        loadApplications();
+
+    } catch (error) {
+
+        alert(error.message);
+    }
+}
+
+loadApplications();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Loan Application System</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<header>
+    <nav class="navbar">
+        <h2>LoanEase</h2>
+        <a href="#apply">Apply Now</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <div>
+        <h1>Welcome to LoanEase</h1>
+        <p>Simple loan applications and transparent repayment estimates.</p>
+        <a href="#apply" class="button">Get Started</a>
+    </div>
+</section>
+
+<main>
+
+<section class="container" id="apply">
+
+    <h2>Loan Application Form</h2>
+
+    <p>Complete the form below to submit your application.</p>
+
+    <form id="loanForm">
+
+        <label>Full Name</label>
+        <input type="text" id="name"
+            placeholder="Enter your full name" required>
+
+        <label>Email Address</label>
+        <input type="email" id="email"
+            placeholder="Enter your email" required>
+
+        <label>Phone Number</label>
+        <input type="tel" id="phone"
+            placeholder="e.g. 0712345678" required>
+
+        <label>Loan Amount (KSh)</label>
+        <input type="number" id="amount"
+            min="1" max="10000000" required>
+
+        <label>Annual Interest Rate (%)</label>
+        <input type="number" id="interest"
+            min="0" max="100" step="0.01" value="12" required>
+
+        <label>Loan Term (Years)</label>
+        <input type="number" id="term"
+            min="1" max="30" value="1" required>
+
+        <div class="calculator">
+            <h3>Estimated Monthly Repayment</h3>
+            <h2 id="monthlyPayment">KSh 0.00</h2>
+        </div>
+
+        <button type="submit" id="submitBtn">
+            Submit Application
+        </button>
+
+    </form>
+
+    <div id="result"></div>
+
+</section>
+
+<section class="container tracking">
+
+    <h2>Track Your Application</h2>
+
+    <input type="number" id="trackingId"
+        placeholder="Enter your application ID">
+
+    <button id="trackBtn">Check Status</button>
+
+    <p id="trackingResult"></p>
+
+</section>
+
+</main>
+
+<footer>
+    <p>LoanEase © 2026 | Loan Management System</p>
+</footer>
+
+<script
+    src="/static/script.js?v=2"
+    defer
+    onload="console.log('LoanEase script loaded successfully!')"
+    onerror="console.error('LoanEase script failed to load!')">
+</script>

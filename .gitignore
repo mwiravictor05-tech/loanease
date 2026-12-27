@@ -1,0 +1,12 @@
+# Secrets
+.env
+
+# Databases and backups hold applicants' personal data
+*.db
+*.db-*
+*.sqlite*
+*.dump
+*.sql
+
+venv/
+__pycache__/
